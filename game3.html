@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Catch the Ball</title>
+  <style>
+    body { margin: 0; display: flex; justify-content: center; align-items: center; height: 100vh; background: #f9f9f9; }
+    canvas { background: #eee; border: 2px solid #333; }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas" width="400" height="500"></canvas>
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    let basket = { x: 160, y: 450, width: 80, height: 20 };
+    let ball = { x: Math.random() * 380, y: 0, radius: 10, speed: 2 };
+    let score = 0;
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "ArrowLeft" && basket.x > 0) basket.x -= 20;
+      if (e.key === "ArrowRight" && basket.x < canvas.width - basket.width) basket.x += 20;
+    });
+
+    function update() {
+      ball.y += ball.speed;
+
+      // Check catch
+      if (ball.y + ball.radius >= basket.y &&
+          ball.x >= basket.x &&
+          ball.x <= basket.x + basket.width) {
+        score++;
+        resetBall();
+      }
+
+      // Missed ball
+      if (ball.y > canvas.height) {
+        score--;
+        resetBall();
+      }
+    }
+
+    function resetBall() {
+      ball.x = Math.random() * 380;
+      ball.y = 0;
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Basket
+      ctx.fillStyle = "blue";
+      ctx.fillRect(basket.x, basket.y, basket.width, basket.height);
+
+      // Ball
+      ctx.beginPath();
+      ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+      ctx.fillStyle = "red";
+      ctx.fill();
+      ctx.closePath();
+
+      // Score
+      ctx.fillStyle = "black";
+      ctx.font = "16px Arial";
+      ctx.fillText("Score: " + score, 10, 20);
+    }
+
+    function gameLoop() {
+      update();
+      draw();
+      requestAnimationFrame(gameLoop);
+    }
+
+    gameLoop();
+  </script>
+</body>
+</html>
